@@ -1,6 +1,6 @@
 # Abbas AI — Carbon Black Cyberpunk Landing Page
 
-A premium, fully-interactive AI chatbot landing page built with **Next.js 16 + TypeScript + Tailwind CSS 4**. Features a true "Carbon Fiber + Neon" cyberpunk aesthetic with deep black backgrounds, neon cyan accents, animated glow effects, and a **real working chat** powered by GLM-5 via OpenRouter.
+A premium, fully-interactive AI chatbot landing page built with **Next.js 16 + TypeScript + Tailwind CSS 4**. Features a true "Carbon Fiber + Neon" cyberpunk aesthetic with deep black backgrounds, neon cyan accents, animated glow effects, and a **real working chat** powered by GLM-5.2 (free tier) via OpenRouter.
 
 ## ✨ Features
 
@@ -8,7 +8,7 @@ A premium, fully-interactive AI chatbot landing page built with **Next.js 16 + T
 - **Animated background** — panning neon grid + mouse-reactive particle system (canvas)
 - **Hero section** with animated typing tagline rotating through 5 phrases
 - **8-card Features grid** with 3D mouse-tilt hover + mouse-follow glow
-- **Live Chat Demo** connected to real GLM-5 via OpenRouter (with mock fallback if no API key)
+- **Live Chat Demo** connected to real GLM-5.2 (free) via OpenRouter (with mock fallback if no API key)
 - **How It Works** timeline with alternating left/right cards
 - **FAQ accordion** with 7 in-depth Q&As
 - **CTA banner** with pulsing glow icon
@@ -30,7 +30,7 @@ bun install
 2. Sign in with Google or GitHub
 3. Click **Create Key** → copy the `sk-or-v1-...` key
 
-> OpenRouter offers free credits to get started, and GLM-4.5 / GLM-5 models are very affordable (~$0.50 / million tokens).
+> OpenRouter offers a generous free tier — `z-ai/glm-5.2:free` is completely free (no credit card required). Paid models like `z-ai/glm-4.5` or `anthropic/claude-3.5-sonnet` are available when you outgrow the free quota.
 
 ### 3. Configure environment variables
 
@@ -42,7 +42,7 @@ Open `.env.local` and paste your key:
 
 ```bash
 OPENROUTER_API_KEY=sk-or-v1-your-key-here
-OPENROUTER_MODEL=z-ai/glm-4.5
+OPENROUTER_MODEL=z-ai/glm-5.2:free
 ```
 
 ### 4. Run the dev server
@@ -51,7 +51,7 @@ OPENROUTER_MODEL=z-ai/glm-4.5
 bun run dev
 ```
 
-Open <http://localhost:3000> in your browser. The chat will now use real GLM-5.
+Open <http://localhost:3000> in your browser. The chat will now use real GLM-5.2 (free).
 
 > If you skip step 3, the chat automatically falls back to a **demo mode** with mock responses — useful for quick previews without burning API credits.
 
@@ -65,7 +65,7 @@ This project is built on Next.js 16 — Vercel is the natural deployment target.
 # Initialize git (if not already done)
 git init
 git add .
-git commit -m "feat: Abbas AI carbon-black landing page with GLM-5 chat"
+git commit -m "feat: Abbas AI carbon-black landing page with GLM-5.2 chat"
 
 # Create a new empty repo on github.com first, then:
 git remote add origin https://github.com/YOUR_USERNAME/abbas-ai.git
@@ -84,7 +84,7 @@ git push -u origin main
    | Name | Value | Environment |
    |------|-------|-------------|
    | `OPENROUTER_API_KEY` | `sk-or-v1-...` | Production (and Preview) |
-   | `OPENROUTER_MODEL` | `z-ai/glm-4.5` | Production |
+   | `OPENROUTER_MODEL` | `z-ai/glm-5.2:free` | Production |
 
 6. Click **Deploy** — Vercel will build and deploy in ~60 seconds
 7. Your live URL will be `abbas-ai.vercel.app` (or a custom domain you configure later)
@@ -110,7 +110,7 @@ The `/api/chat` route:
 - Prepends a system prompt that locks the model into "Abbas AI" identity
 - Calls OpenRouter's `/api/v1/chat/completions` with `stream: true`
 - Pipes the SSE stream back to the browser, re-emitting only the delta tokens
-- Supports any OpenRouter-compatible model (GLM-4.5, GLM-5, Claude, GPT-4o, Gemini, etc.) — just change `OPENROUTER_MODEL`
+- Supports any OpenRouter-compatible model (GLM-5.2 free, GLM-4.5 paid, Claude, GPT-4o, Gemini, etc.) — just change `OPENROUTER_MODEL`
 
 ## 🛠 Tech Stack
 
@@ -135,7 +135,7 @@ src/
     navbar.tsx
     hero.tsx                  # Typing effect
     features-grid.tsx         # 3D hover cards
-    live-chat-demo.tsx        # Real GLM-5 chat with streaming
+    live-chat-demo.tsx        # Real GLM-5.2 chat with streaming
     how-it-works.tsx          # Timeline
     faq-section.tsx
     cta-section.tsx

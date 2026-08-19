@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const model = process.env.OPENROUTER_MODEL || "z-ai/glm-4.5";
+  const model = process.env.OPENROUTER_MODEL || "z-ai/glm-5.2:free";
 
   // Prepend system prompt, cap history to last 20 messages for token budget
   const payloadMessages: ChatMessage[] = [
