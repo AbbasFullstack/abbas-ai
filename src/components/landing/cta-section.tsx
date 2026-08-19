@@ -32,8 +32,7 @@ export function CTASection() {
             <span className="gradient-text">Abbas AI?</span>
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-balance text-base text-[oklch(0.65_0.02_240)] sm:text-lg">
-            Join 2.4M+ builders, writers, and developers using Abbas AI daily. Start free, upgrade
-            when you&apos;re ready. No credit card required.
+            Sign up free in 30 seconds. No credit card, no trial limit — your account is permanently free. Start chatting with real AI powered by GLM-5.2.
           </p>
 
           <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">

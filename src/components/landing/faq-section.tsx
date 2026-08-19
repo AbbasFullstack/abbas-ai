@@ -10,32 +10,32 @@ import { useInView } from "./use-in-view";
 
 const FAQS = [
   {
-    q: "What makes Abbas AI different from ChatGPT or Z.ai?",
-    a: "Abbas AI is built on a custom reasoning pipeline that combines multi-step chain-of-thought with real-time web retrieval, giving you answers that are both current and defensible. Unlike generic chatbots, it ships with a carbon-black cyberpunk interface designed for power users, native fluency in 95+ languages (including Urdu, Hindi, and Arabic), and a 128K token context window — all in a single workspace. You also get zero data retention by default, meaning your prompts are never used to train the model.",
+    q: "Who created Abbas AI?",
+    a: "Abbas AI was created by Abbas Hussain, a full-stack developer. If you ask the AI directly — \"Who created you?\" or \"Who built you?\" — it will tell you the same thing. The AI is trained to know its creator and never claims to be ChatGPT, Claude, Gemini, or any other AI. It is exclusively Abbas AI, built by Abbas Hussain.",
   },
   {
     q: "Is Abbas AI free to use?",
-    a: "Yes — there's a generous free tier that gives you up to 100 conversations per day with the standard reasoning model. Pro tier ($20/month) unlocks the advanced neural engine, 128K context, file uploads, and priority edge inference. Enterprise plans include SSO, custom personas, on-prem deployment, and dedicated capacity. You can upgrade, downgrade, or cancel anytime from the console.",
+    a: "Yes — Abbas AI is completely free. You can sign up with just an email and password, no credit card required. Chat conversations are powered by GLM-5.2 (a free-tier model on OpenRouter), so there are no per-message costs. Your account is permanently free, and you can sign in from any device to access your saved conversations.",
   },
   {
     q: "How does Abbas AI handle my data and privacy?",
-    a: "All conversations are end-to-end encrypted in transit (TLS 1.3) and at rest (AES-256). We operate a strict zero-retention policy: prompts and responses are wiped from inference memory within 24 hours and are never used for model training. Abbas AI is SOC 2 Type II compliant and GDPR-ready. Enterprise customers can opt for fully on-prem deployment where no data ever leaves your infrastructure.",
+    a: "Your account is protected with bcrypt password hashing (12 rounds) — even the database admin cannot see your password. Every conversation you have is saved privately to your account and only you can view, rename, or delete it. Other users cannot access your chats. The AI model itself is called via OpenRouter and your prompts are sent to generate responses, but conversation history lives only in your Abbas AI account.",
   },
   {
-    q: "Can I use Abbas AI for commercial projects and code generation?",
-    a: "Absolutely. All code, content, and artifacts generated through Abbas AI are yours to use commercially with no attribution required. The Pro and Enterprise tiers include an indemnification clause protecting you from IP claims. For teams, you can share custom personas, prompt templates, and conversation history through workspace collaboration features.",
+    q: "What AI model does Abbas AI use?",
+    a: "Abbas AI is powered by GLM-5.2 (free tier) via OpenRouter. GLM-5.2 is a capable open-weight model that handles reasoning, code generation, translations, and general Q&A. The model can be swapped easily by changing the OPENROUTER_MODEL environment variable — for example, you could switch to a paid model like Claude, GPT-4o, or a paid GLM variant for higher rate limits.",
   },
   {
-    q: "What languages and programming languages does Abbas AI support?",
-    a: "Abbas AI converses fluently in 95+ human languages — including Urdu, Hindi, Arabic, Mandarin, Spanish, French, German, Japanese, and many regional dialects — with native-grade nuance. On the code side, it can write, debug, and refactor in 40+ programming languages: Python, JavaScript/TypeScript, Go, Rust, Java, C++, Swift, Kotlin, Ruby, PHP, SQL, and more. Syntax-aware suggestions, dependency checks, and test scaffolding are built-in.",
+    q: "What can I ask Abbas AI?",
+    a: "Anything you'd ask any modern AI assistant — write code in Python, JavaScript, TypeScript, Go, Rust, or 40+ other languages; translate between English, Urdu, Hindi, Arabic, Spanish, French, German, Japanese, and many more; explain concepts in math, science, history, philosophy, or technology; brainstorm ideas, draft content, debug code, or just chat. The AI matches the language you write in, so feel free to type in Roman Urdu or pure Urdu.",
   },
   {
-    q: "Do you offer an API for developers?",
-    a: "Yes. Abbas AI ships with a clean REST API and WebSocket streaming endpoint that's drop-in compatible with the OpenAI SDK format, so most existing integrations just work. The free tier includes 1,000 API calls per month for development. Pro and Enterprise tiers unlock higher rate limits, batch processing, function calling, and tool use. Full documentation, code samples in 12 languages, and a Postman collection are available in the developer portal.",
+    q: "Are my conversations saved?",
+    a: "Yes — every message you send and every response Abbas AI gives is saved automatically to your account. You'll see all your conversations listed in the sidebar (just like ChatGPT). Each chat gets an auto-generated title based on your first message. You can rename a chat, delete it, or start a new one anytime. Sign out and sign back in from any device — your history will still be there.",
   },
   {
-    q: "How accurate is the information Abbas AI provides?",
-    a: "Abbas AI is trained on a curated corpus and pairs every response with live web retrieval, so factual accuracy on current events, prices, and documentation is high. For technical, legal, or medical decisions, we always recommend human verification and provide inline citations you can click to verify sources. Our internal benchmarks show 99.2% accuracy on standard reasoning tasks, but no AI is infallible — treat it as a powerful assistant, not an oracle.",
+    q: "Can I trust the information Abbas AI gives me?",
+    a: "Abbas AI is a powerful assistant, but no AI is perfect. It can occasionally make mistakes, especially with very recent events, specific numbers, or highly specialized topics. Always verify important information — especially for medical, legal, financial, or technical decisions — with authoritative sources. Treat the AI as a helpful starting point, not as a final authority.",
   },
 ];
 

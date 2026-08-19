@@ -47,7 +47,7 @@ export function Navbar() {
               Abbas<span className="neon-text-soft"> AI</span>
             </span>
             <span className="text-[10px] uppercase tracking-[0.2em] text-[oklch(0.55_0.10_200)]">
-              Neural Engine
+              By Abbas Hussain
             </span>
           </div>
         </a>

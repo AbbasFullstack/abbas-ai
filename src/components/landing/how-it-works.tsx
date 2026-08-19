@@ -7,26 +7,26 @@ const STEPS = [
   {
     num: "01",
     icon: <MessageSquare className="h-6 w-6" />,
-    title: "Send Your Prompt",
-    desc: "Type a question, paste code, or upload a document. Abbas AI accepts text, images, PDFs, and code files up to 128K tokens in a single context window.",
+    title: "Sign Up Free",
+    desc: "Create your free account with just an email and password. No credit card, no trial limit — your account is permanently free. Already signed up? Just sign in and you'll land directly in the chat workspace.",
   },
   {
     num: "02",
     icon: <Cpu className="h-6 w-6" />,
-    title: "Neural Engine Processes",
-    desc: "Your input flows through a multi-layer reasoning pipeline — intent classification, knowledge retrieval, chain-of-thought synthesis, and final response generation. All in under 400ms first-token.",
+    title: "Start a New Chat",
+    desc: "Click \"New Chat\" in the sidebar. Type any question — code, translations, explanations, ideas, or just chat. Abbas AI streams the response back token-by-token in real time, powered by GLM-5.2.",
   },
   {
     num: "03",
     icon: <Sparkles className="h-6 w-6" />,
-    title: "Receive Streamed Answer",
-    desc: "Tokens stream back in real-time with full markdown, syntax highlighting, and inline citations. Ask follow-ups and Abbas AI retains full conversational memory across the entire session.",
+    title: "Get a Real AI Response",
+    desc: "Responses include full markdown formatting, syntax-highlighted code blocks, and copy buttons for easy reuse. Ask follow-ups and Abbas AI remembers the full conversation context.",
   },
   {
     num: "04",
     icon: <Rocket className="h-6 w-6" />,
-    title: "Deploy or Export",
-    desc: "Ship generated code directly to your repo, export conversations as Markdown, or pipe responses into your workflow via REST API and WebSocket integrations.",
+    title: "Saved Automatically",
+    desc: "Every conversation is saved to your account instantly. Rename, delete, or start new chats from the sidebar — they're all there when you sign in next time, from any device.",
   },
 ];
 

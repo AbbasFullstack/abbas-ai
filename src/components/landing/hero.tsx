@@ -6,8 +6,8 @@ import { ArrowRight, Play, Zap } from "lucide-react";
 const ROTATING_WORDS = [
   "answers anything.",
   "writes production code.",
-  "speaks 95+ languages.",
-  "reasons like a human.",
+  "speaks many languages.",
+  "is built by Abbas Hussain.",
   "ships ideas faster.",
 ];
 
@@ -59,7 +59,7 @@ export function Hero() {
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[oklch(0.82_0.20_195)] opacity-75" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-[oklch(0.82_0.20_195)]" />
           </span>
-          Powered by Abbas Neural Engine v4.0
+          Powered by GLM-5.2 via OpenRouter
         </div>
 
         {/* Headline */}
@@ -73,9 +73,9 @@ export function Hero() {
 
         {/* Subtitle */}
         <p className="mx-auto mb-10 max-w-2xl text-balance text-base text-[oklch(0.70_0.02_240)] sm:text-lg md:text-xl">
-          A next-generation AI chatbot platform wrapped in a carbon-black cyberpunk interface.
-          Instant answers, code generation, contextual memory — all powered by advanced reasoning
-          models trained on the open web.
+          A real AI chatbot built by Abbas Hussain, powered by GLM-5.2 via OpenRouter.
+          Free account, real-time streaming chat, multi-conversation history — wrapped in a
+          carbon-black cyberpunk interface. Ask anything, in any language.
         </p>
 
         {/* CTAs */}
@@ -100,13 +100,13 @@ export function Hero() {
           </a>
         </div>
 
-        {/* Stats row */}
+        {/* Stats row — honest, factual values */}
         <div className="mx-auto grid max-w-3xl grid-cols-2 gap-4 sm:grid-cols-4">
           {[
-            { label: "Languages", value: "95+" },
-            { label: "Latency", value: "0.4s" },
-            { label: "Daily Queries", value: "12M+" },
-            { label: "Accuracy", value: "99.2%" },
+            { label: "AI Model", value: "GLM-5.2" },
+            { label: "Sign Up", value: "Free" },
+            { label: "Chat History", value: "Saved" },
+            { label: "Built By", value: "Abbas H." },
           ].map((stat) => (
             <div
               key={stat.label}

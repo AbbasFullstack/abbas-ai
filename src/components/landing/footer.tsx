@@ -62,7 +62,7 @@ export function Footer() {
                   Abbas<span className="neon-text-soft"> AI</span>
                 </span>
                 <span className="text-[10px] uppercase tracking-[0.2em] text-[oklch(0.55_0.10_200)]">
-                  Neural Engine
+                  By Abbas Hussain
                 </span>
               </div>
             </a>
@@ -116,14 +116,14 @@ export function Footer() {
         {/* Bottom bar */}
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-[oklch(0.82_0.20_195/0.1)] pt-6 sm:flex-row">
           <p className="text-xs text-[oklch(0.45_0.02_240)]">
-            © {new Date().getFullYear()} Abbas AI. All rights reserved. Powered by Neural Engine v4.0.
+            © {new Date().getFullYear()} Abbas AI. Built by Abbas Hussain. Powered by GLM-5.2.
           </p>
           <div className="flex items-center gap-2 text-xs text-[oklch(0.45_0.02_240)]">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[oklch(0.78_0.20_200)] opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-[oklch(0.82_0.20_195)]" />
             </span>
-            All systems operational
+            Live — Abbas AI is online
           </div>
         </div>
       </div>
