@@ -3,8 +3,7 @@
 // Set DATABASE_URL in .env.local (or Vercel env vars) to the connection string.
 
 generator client {
-  provider        = "prisma-client-js"
-  previewFeatures = ["driverAdapters"]
+  provider = "prisma-client-js"
 }
 
 datasource db {

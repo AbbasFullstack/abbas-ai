@@ -1,15 +1,13 @@
 import { PrismaClient } from "@prisma/client";
+import { PrismaNeon } from "@prisma/adapter-neon";
+import { neon, neonConfig } from "@neondatabase/serverless";
 
 /**
- * Database client.
+ * Database client — Neon Postgres via @neondatabase/serverless.
  *
- * Supports both Postgres (production / Vercel) and SQLite (local dev fallback).
- * - If DATABASE_URL is set → uses Postgres via @prisma/adapter-pg + @vercel/postgres
- * - If empty → uses a local SQLite file (./prisma/dev.db) via standard PrismaClient
- *
- * Note: To use SQLite locally you must also keep a sqlite schema.prisma variant.
- * For simplicity, we recommend pulling the Vercel Postgres connection string
- * into your .env.local and using Postgres for both local + production.
+ * - Works on Vercel (serverless + edge)
+ * - Works locally with the same DATABASE_URL
+ * - Uses Neon's HTTP fetch driver (no persistent connections needed)
  */
 
 const globalForPrisma = globalThis as unknown as {
@@ -18,25 +16,21 @@ const globalForPrisma = globalThis as unknown as {
 
 function createClient(): PrismaClient {
   const url = process.env.DATABASE_URL;
-  if (url && url.startsWith("postgres")) {
-    // Postgres via Vercel Postgres pool
-    // (dynamic import avoids loading the pg adapter in environments without it)
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { PrismaPg } = require("@prisma/adapter-pg");
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { Pool } = require("@vercel/postgres");
-    const pool = new Pool({ connectionString: url });
-    const adapter = new PrismaPg(pool);
+
+  if (!url) {
+    console.warn("[db] DATABASE_URL not set — auth/chat persistence will fail.");
     return new PrismaClient({
-      adapter,
       log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
     });
   }
-  // Fallback: SQLite (requires a sqlite schema.prisma — see prisma/schema.sqlite.prisma)
-  console.warn(
-    "[db] DATABASE_URL not set or not postgres. Using fallback PrismaClient (Postgres schema expected)."
-  );
+
+  // Neon HTTP driver — serverless-friendly, no WebSocket needed
+  neonConfig.fetchConnectionCache = true;
+  const sql = neon(url);
+  const adapter = new PrismaNeon(sql);
+
   return new PrismaClient({
+    adapter,
     log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
   });
 }
