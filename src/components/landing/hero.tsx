@@ -81,21 +81,21 @@ export function Hero() {
         {/* CTAs */}
         <div className="mb-14 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <a
-            href="#demo"
+            href="/chat"
             className="group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-[oklch(0.78_0.20_200)] to-[oklch(0.60_0.20_240)] px-7 py-3.5 text-base font-semibold text-[oklch(0.05_0.005_240)] shadow-[0_0_30px_oklch(0.82_0.20_195/0.5)] transition-all hover:shadow-[0_0_50px_oklch(0.82_0.20_195/0.8)] sm:w-auto"
           >
             <span className="relative z-10 flex items-center gap-2">
               <Zap className="h-5 w-5" fill="currentColor" />
-              Start Chatting Free
+              Launch Chat Workspace
             </span>
             <span className="absolute inset-0 -translate-x-full bg-white/25 transition-transform duration-500 group-hover:translate-x-full" />
           </a>
           <a
-            href="#how"
+            href="#demo"
             className="group inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[oklch(0.82_0.20_195/0.25)] bg-[oklch(0.10_0.01_240/0.6)] px-7 py-3.5 text-base font-semibold text-white backdrop-blur-sm transition-all hover:border-[oklch(0.82_0.20_195/0.6)] hover:bg-[oklch(0.15_0.02_240/0.8)] sm:w-auto"
           >
             <Play className="h-4 w-4" fill="currentColor" />
-            Watch Demo
+            Try Live Demo
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </a>
         </div>

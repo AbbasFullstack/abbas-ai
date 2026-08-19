@@ -11,7 +11,9 @@ import {
   AlertTriangle,
   Wifi,
 } from "lucide-react";
+import { useSession } from "next-auth/react";
 import { useInView } from "./use-in-view";
+import { streamChat } from "@/lib/chat-client";
 
 type Msg = {
   role: "user" | "assistant";
@@ -21,58 +23,32 @@ type Msg = {
 };
 
 const SUGGESTIONS = [
+  "Who created you?",
   "Write a Python function to detect prime numbers",
   "Explain quantum entanglement simply",
   "Translate 'I love AI' into Urdu, Arabic, Japanese",
-  "Design a carbon-themed landing page",
 ];
 
-// ---- Fallback mock responses (used only if API is unreachable) ----
+// ---- Fallback mock responses (only used as last resort if API errors) ----
 const MOCK_RESPONSES: Record<string, string> = {
+  "who created you":
+    "I was created by **Abbas Hussain**, a full-stack developer who designed and built me as the Abbas AI platform — a powerful AI chatbot project with a carbon-black cyberpunk interface. I am Abbas AI, exclusively built by Abbas Hussain. My reasoning engine is powered by GLM-5.2 (via OpenRouter).",
   prime:
     "Here's a clean Python implementation:\n\n```python\ndef is_prime(n: int) -> bool:\n    if n < 2:\n        return False\n    for i in range(2, int(n**0.5) + 1):\n        if n % i == 0:\n            return False\n    return True\n```\n\nTime complexity: O(√n). Want me to add Miller-Rabin for large numbers?",
   quantum:
     "Imagine two coins that always land on the same side, no matter how far apart they are. Quantum entanglement is like that, but with particles — measuring one instantly determines the state of the other, even across galaxies. Einstein called it 'spooky action at a distance.'",
   translate:
     "Here are the translations:\n\n• Urdu: میں اے آئی سے محبت کرتا ہوں\n• Arabic: أنا أحب الذكاء الاصطناعي\n• Japanese: AIが大好きです\n\nNeed pronunciation guides too?",
-  landing:
-    "Great choice! A carbon-themed landing page should use:\n\n• Deep black background (#0a0a0f)\n• Neon cyan accents (oklch 0.82 0.20 195)\n• Carbon-fiber texture overlays\n• Glassmorphism cards with subtle borders\n• Animated grid background\n\nWant me to scaffold the full code?",
 };
 
 function getMockResponse(text: string): string {
   const lower = text.toLowerCase();
+  if (lower.includes("who created") || lower.includes("who built") || lower.includes("who made"))
+    return MOCK_RESPONSES["who created you"];
   if (lower.includes("prime")) return MOCK_RESPONSES.prime;
   if (lower.includes("quantum")) return MOCK_RESPONSES.quantum;
   if (lower.includes("translate")) return MOCK_RESPONSES.translate;
-  if (lower.includes("carbon") || lower.includes("landing")) return MOCK_RESPONSES.landing;
-  return "I'm running in **demo mode** (no API key configured). Add `OPENROUTER_API_KEY` to your `.env.local` file to enable real GLM-powered responses.\n\nIn the meantime, try asking about: prime numbers, quantum physics, translations, or landing pages.";
-}
-
-// ---- Stream tokens from /api/chat ----
-async function* streamFromAPI(
-  messages: { role: "user" | "assistant"; content: string }[],
-  signal: AbortSignal
-): AsyncGenerator<string> {
-  const res = await fetch("/api/chat", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ messages }),
-    signal,
-  });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ error: "Unknown error" }));
-    throw new Error(err.error || `HTTP ${res.status}`);
-  }
-  if (!res.body) throw new Error("No response body");
-
-  const reader = res.body.getReader();
-  const decoder = new TextDecoder();
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    yield decoder.decode(value, { stream: true });
-  }
+  return "I'm running in **demo mode** because the AI service is temporarily unavailable. Please try again in a moment, or sign up to access the full Abbas AI experience.";
 }
 
 function ChatMessage({ msg }: { msg: Msg }) {
@@ -138,15 +114,19 @@ function TypingIndicator() {
 
 export function LiveChatDemo() {
   const { ref, inView } = useInView<HTMLDivElement>();
+  const { data: session, status } = useSession();
+  const isLogged = status === "authenticated" && !!session?.user;
+
   const [messages, setMessages] = useState<Msg[]>([
     {
       role: "assistant",
-      text: "Hey! I'm **Abbas AI**, powered by GLM-5.2. Try one of the suggestions below or ask me anything — code, translation, explanations, ideas.",
+      text: "Hey! I'm **Abbas AI**, created by **Abbas Hussain**. Ask me anything — try: *\"Who created you?\"*",
     },
   ]);
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
-  const [usingMock, setUsingMock] = useState(false);
+  const [demoMode, setDemoMode] = useState(false);
+  const [convId, setConvId] = useState<string | undefined>(undefined);
   const scrollRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -162,99 +142,95 @@ export function LiveChatDemo() {
       const trimmed = text.trim();
       if (!trimmed || typing) return;
 
-      // Append user message
-      const nextMessages: Msg[] = [
-        ...messages,
-        { role: "user", text: trimmed },
-      ];
-      setMessages(nextMessages);
-      setInput("");
-      setTyping(true);
-
-      // Build API payload (strip streaming/error flags)
-      const apiMessages = nextMessages.map((m) => ({
+      const userMsg: Msg = { role: "user", text: trimmed };
+      const assistantPlaceholder: Msg = {
+        role: "assistant",
+        text: "",
+        streaming: true,
+      };
+      const history = messages.filter((m) => !m.streaming && !m.error);
+      const payload = [...history, userMsg].map((m) => ({
         role: m.role,
         content: m.text,
       }));
-
-      // Insert empty assistant message that we'll stream into
-      const assistantIdx = nextMessages.length;
-      setMessages((m) => [
-        ...m,
-        { role: "assistant", text: "", streaming: true },
-      ]);
+      setMessages([...history, userMsg, assistantPlaceholder]);
+      setInput("");
+      setTyping(true);
 
       const controller = new AbortController();
       abortRef.current = controller;
 
       try {
         let received = "";
-        let firstToken = true;
-
-        for await (const chunk of streamFromAPI(apiMessages, controller.signal)) {
-          received += chunk;
-          firstToken = false;
-          setMessages((m) => {
-            const copy = [...m];
-            copy[assistantIdx] = {
-              role: "assistant",
-              text: received,
-              streaming: true,
-            };
-            return copy;
-          });
+        const { conversationId } = await streamChat({
+          messages: payload,
+          conversationId: convId,
+          anonymous: !isLogged,
+          signal: controller.signal,
+          onToken: (token) => {
+            received += token;
+            setMessages((prev) => {
+              const copy = [...prev];
+              const last = copy[copy.length - 1];
+              if (last && last.role === "assistant") {
+                copy[copy.length - 1] = {
+                  ...last,
+                  text: received,
+                  streaming: true,
+                };
+              }
+              return copy;
+            });
+          },
+        });
+        if (conversationId && conversationId !== convId) {
+          setConvId(conversationId);
         }
-
-        // Mark as done
-        setMessages((m) => {
-          const copy = [...m];
-          copy[assistantIdx] = {
-            role: "assistant",
-            text: received || "(no response)",
-            streaming: false,
-          };
+        setMessages((prev) => {
+          const copy = [...prev];
+          const last = copy[copy.length - 1];
+          if (last && last.role === "assistant") {
+            copy[copy.length - 1] = {
+              ...last,
+              text: received || "(no response)",
+              streaming: false,
+            };
+          }
           return copy;
         });
       } catch (err) {
-        if (controller.signal.aborted) {
-          // User cancelled — keep whatever we have
-          setMessages((m) => {
-            const copy = [...m];
-            copy[assistantIdx] = {
-              role: "assistant",
-              text:
-                copy[assistantIdx]?.text ||
-                "(cancelled)",
-              streaming: false,
-            };
-            return copy;
-          });
-        } else {
-          // Fallback to mock response
-          setUsingMock(true);
+        const aborted = (err as Error)?.name === "AbortError";
+        if (!aborted) {
+          // Fallback to mock with simulated streaming
+          setDemoMode(true);
           const mock = getMockResponse(trimmed);
-          // Simulate streaming for nicer UX
           let i = 0;
           const interval = setInterval(() => {
             i += Math.max(1, Math.floor(mock.length / 60));
-            setMessages((m) => {
-              const copy = [...m];
-              copy[assistantIdx] = {
-                role: "assistant",
-                text: mock.slice(0, i),
-                streaming: i < mock.length,
-              };
+            setMessages((prev) => {
+              const copy = [...prev];
+              const last = copy[copy.length - 1];
+              if (last && last.role === "assistant") {
+                copy[copy.length - 1] = {
+                  ...last,
+                  text: mock.slice(0, i),
+                  streaming: i < mock.length,
+                };
+              }
               return copy;
             });
             if (i >= mock.length) {
               clearInterval(interval);
-              setMessages((m) => {
-                const copy = [...m];
-                copy[assistantIdx] = {
-                  role: "assistant",
-                  text: mock,
-                  streaming: false,
-                };
+              setMessages((prev) => {
+                const copy = [...prev];
+                const last = copy[copy.length - 1];
+                if (last && last.role === "assistant") {
+                  copy[copy.length - 1] = {
+                    ...last,
+                    text: mock,
+                    streaming: false,
+                  };
+                }
                 return copy;
               });
             }
@@ -265,7 +241,7 @@ export function LiveChatDemo() {
         abortRef.current = null;
       }
     },
-    [messages, typing]
+    [messages, typing, isLogged, convId]
   );
 
   const stop = () => {
@@ -275,7 +251,6 @@ export function LiveChatDemo() {
   return (
     <section id="demo" className="relative px-4 py-24 sm:px-6 lg:px-8 lg:py-32">
       <div className="mx-auto max-w-6xl">
-        {/* Header */}
         <div
           ref={ref}
           className="mx-auto mb-12 max-w-3xl text-center"
@@ -290,20 +265,19 @@ export function LiveChatDemo() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[oklch(0.82_0.20_195)] opacity-75" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[oklch(0.82_0.20_195)]" />
             </span>
-            LIVE DEMO — POWERED BY GLM-5.2
+            LIVE — POWERED BY GLM-5.2
           </div>
           <h2 className="text-balance text-4xl font-bold tracking-tight text-white sm:text-5xl md:text-6xl">
             Try Abbas AI <span className="gradient-text">right now.</span>
           </h2>
           <p className="mt-5 text-balance text-base text-[oklch(0.65_0.02_240)] sm:text-lg">
-            This is a fully interactive preview connected to a real LLM. Type your question and
-            watch Abbas AI stream responses in real time.
+            This is a fully interactive preview. {isLogged
+              ? "Signed in — your conversations are saved automatically."
+              : "Not signed in — conversations won't be saved. Sign up to keep history."}
           </p>
         </div>
 
-        {/* Chat window */}
         <div className="mx-auto max-w-3xl overflow-hidden rounded-2xl border border-[oklch(0.82_0.20_195/0.2)] bg-[oklch(0.06_0.005_240/0.85)] shadow-[0_0_60px_oklch(0.82_0.20_195/0.12)] backdrop-blur-xl">
-          {/* Window chrome */}
           <div className="flex items-center justify-between border-b border-[oklch(0.82_0.20_195/0.15)] bg-[oklch(0.08_0.005_240/0.6)] px-4 py-3">
             <div className="flex items-center gap-2">
               <span className="h-3 w-3 rounded-full bg-[oklch(0.65_0.25_25/0.7)]" />
@@ -314,21 +288,25 @@ export function LiveChatDemo() {
               </span>
             </div>
             <div className="flex items-center gap-1.5 text-xs text-[oklch(0.55_0.02_240)]">
-              {usingMock ? (
+              {demoMode ? (
                 <span className="flex items-center gap-1.5 text-[oklch(0.75_0.18_70)]">
                   <AlertTriangle className="h-3.5 w-3.5" />
                   Demo mode
                 </span>
+              ) : isLogged ? (
+                <span className="flex items-center gap-1.5 text-[oklch(0.78_0.20_160)]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[oklch(0.78_0.20_160)]" />
+                  Saving history
+                </span>
               ) : (
                 <>
                   <Cpu className="h-3.5 w-3.5 text-[oklch(0.82_0.20_195)]" />
-                  <span>GLM-5.2 · streaming</span>
+                  <span>GLM-5.2 · guest</span>
                 </>
               )}
             </div>
           </div>
 
-          {/* Messages */}
           <div
             ref={scrollRef}
             className="carbon-scroll flex max-h-[440px] min-h-[300px] flex-col gap-4 overflow-y-auto p-4 sm:p-6"
@@ -339,7 +317,6 @@ export function LiveChatDemo() {
             {typing && messages[messages.length - 1]?.text === "" && <TypingIndicator />}
           </div>
 
-          {/* Suggestions */}
           {messages.length <= 1 && (
             <div className="border-t border-[oklch(0.82_0.20_195/0.1)] px-4 py-3 sm:px-6">
               <div className="mb-2 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-[oklch(0.55_0.02_240)]">
@@ -361,7 +338,6 @@ export function LiveChatDemo() {
             </div>
           )}
 
-          {/* Input */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -412,11 +388,23 @@ export function LiveChatDemo() {
           </form>
         </div>
 
-        {/* Disclaimer */}
         <p className="mt-4 text-center text-xs text-[oklch(0.45_0.02_240)]">
-          {usingMock
-            ? "⚠ Running in demo mode (no API key set). Add OPENROUTER_API_KEY to enable real GLM-5.2 responses."
-            : "Responses are generated by GLM-5.2 via OpenRouter. Conversations are not stored."}
+          {demoMode
+            ? "⚠ Demo mode active (AI service temporarily unavailable). Try again in a moment."
+            : isLogged
+              ? "Responses by GLM-5.2 · conversations saved to your account."
+              : "Guest mode — your conversations aren't saved. Sign up to keep history."}
+          {!isLogged && (
+            <>
+              {" "}
+              <a
+                href="/signup"
+                className="font-medium text-[oklch(0.82_0.20_195)] hover:underline"
+              >
+                Create free account →
+              </a>
+            </>
+          )}
         </p>
       </div>
     </section>

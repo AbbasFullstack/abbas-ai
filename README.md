@@ -1,21 +1,54 @@
-# Abbas AI — Carbon Black Cyberpunk Landing Page
+# Abbas AI — Carbon Black Cyberpunk AI Chatbot Platform
 
-A premium, fully-interactive AI chatbot landing page built with **Next.js 16 + TypeScript + Tailwind CSS 4**. Features a true "Carbon Fiber + Neon" cyberpunk aesthetic with deep black backgrounds, neon cyan accents, animated glow effects, and a **real working chat** powered by GLM-5.2 (free tier) via OpenRouter.
+A full-stack, production-ready AI chatbot SaaS built by **Abbas Hussain**. Features a "Carbon Fiber + Neon" cyberpunk aesthetic, real-time streaming chat powered by **GLM-5.2 (free)** via OpenRouter, user authentication, multi-conversation history, and a trained AI that knows its creator.
 
 ## ✨ Features
 
-- **Carbon Fiber + Neon cyberpunk theme** with oklch color palette
-- **Animated background** — panning neon grid + mouse-reactive particle system (canvas)
-- **Hero section** with animated typing tagline rotating through 5 phrases
-- **8-card Features grid** with 3D mouse-tilt hover + mouse-follow glow
-- **Live Chat Demo** connected to real GLM-5.2 (free) via OpenRouter (with mock fallback if no API key)
-- **How It Works** timeline with alternating left/right cards
-- **FAQ accordion** with 7 in-depth Q&As
-- **CTA banner** with pulsing glow icon
-- **Sticky responsive footer** with 4 link columns + social icons
-- **Fully responsive** — mobile-first, hamburger menu on small screens
+### Landing Page (public)
+- Carbon Fiber + Neon cyberpunk theme with animated particle background
+- Hero section with typing effect
+- 8-card features grid with 3D mouse-tilt hover
+- **Live chat demo** — works for everyone (saves history if logged in)
+- How It Works timeline, FAQ accordion, CTA banner, sticky footer
 
-## 🚀 Quick Start (Local Development)
+### Chat App (`/chat`, login required)
+- Multi-conversation sidebar (ChatGPT-style)
+- Create / rename / delete conversations
+- Real-time streaming responses from GLM-5.2
+- Markdown rendering with **syntax-highlighted code blocks**
+- Copy button on every AI response
+- **Regenerate** button on last AI response
+- Auto-generated conversation titles (from first message)
+- Stop button to abort streaming mid-response
+- Mobile-responsive sidebar with hamburger toggle
+
+### Auth System
+- Email + Password authentication (NextAuth.js v4)
+- bcrypt password hashing (12 rounds)
+- JWT session strategy (serverless-friendly)
+- Signup → auto-login → redirect to `/chat`
+- Sign out from sidebar or navbar
+
+### Trained AI Identity
+The AI is trained to know its creator. Ask **"Who created you?"** and it will respond:
+> "I was created by **Abbas Hussain**, a full-stack developer who designed and built me as the Abbas AI platform."
+
+The AI never claims to be ChatGPT, Claude, Gemini, or any other AI — it's exclusively Abbas AI built by Abbas Hussain.
+
+## 🏗 Architecture
+
+| Layer | Tech |
+|-------|------|
+| Framework | Next.js 16 (App Router) + TypeScript 5 |
+| Styling | Tailwind CSS 4 + custom oklch neon palette |
+| Auth | NextAuth.js v4 (Credentials provider, JWT sessions) |
+| Database | Postgres via **Vercel Postgres** (+ Prisma ORM with driver adapters) |
+| Password Hashing | bcryptjs (12 rounds) |
+| LLM | GLM-5.2 (free tier) via **OpenRouter** streaming API |
+| Markdown | react-markdown + react-syntax-highlighter (Prism) |
+| Icons | lucide-react |
+
+## 🚀 Local Development Setup
 
 ### 1. Install dependencies
 
@@ -24,13 +57,11 @@ bun install
 # or: npm install / pnpm install
 ```
 
-### 2. Get a free OpenRouter API key
+### 2. Create a Vercel Postgres database (free)
 
-1. Go to <https://openrouter.ai/keys>
-2. Sign in with Google or GitHub
-3. Click **Create Key** → copy the `sk-or-v1-...` key
-
-> OpenRouter offers a generous free tier — `z-ai/glm-5.2:free` is completely free (no credit card required). Paid models like `z-ai/glm-4.5` or `anthropic/claude-3.5-sonnet` are available when you outgrow the free quota.
+1. Go to https://vercel.com/dashboard → **Storage** → **Create Database** → **Postgres**
+2. Name it `abbas-ai-db` (or anything)
+3. After creation, click **`.env.local`** tab → copy the `DATABASE_URL` value (starts with `postgres://`)
 
 ### 3. Configure environment variables
 
@@ -38,123 +69,148 @@ bun install
 cp .env.example .env.local
 ```
 
-Open `.env.local` and paste your key:
+Open `.env.local` and fill in:
 
 ```bash
-OPENROUTER_API_KEY=sk-or-v1-your-key-here
+# Postgres connection string (from Vercel Storage step above)
+DATABASE_URL=postgres://...your-vercel-postgres-url
+
+# NextAuth secret — generate with: openssl rand -base64 32
+NEXTAUTH_SECRET=your-random-secret
+
+# NextAuth URL
+NEXTAUTH_URL=http://localhost:3000
+
+# OpenRouter API key — get free at https://openrouter.ai/keys
+OPENROUTER_API_KEY=sk-or-v1-...
+
+# Model (free GLM-5.2)
 OPENROUTER_MODEL=z-ai/glm-5.2:free
 ```
 
-### 4. Run the dev server
+### 4. Push the schema to your Postgres database
+
+```bash
+bun run db:push
+```
+
+This creates all tables (User, Account, Session, Conversation, Message, etc.)
+
+### 5. Run the dev server
 
 ```bash
 bun run dev
 ```
 
-Open <http://localhost:3000> in your browser. The chat will now use real GLM-5.2 (free).
+Open http://localhost:3000 — your chat is now fully functional with auth + history.
 
-> If you skip step 3, the chat automatically falls back to a **demo mode** with mock responses — useful for quick previews without burning API credits.
+## 🌐 Deploy to Vercel
 
-## 🌐 Deploy to Vercel (Recommended)
-
-This project is built on Next.js 16 — Vercel is the natural deployment target.
-
-### Step A — Push to GitHub
+### Step 1 — Push to GitHub
 
 ```bash
-# Initialize git (if not already done)
 git init
 git add .
-git commit -m "feat: Abbas AI carbon-black landing page with GLM-5.2 chat"
-
-# Create a new empty repo on github.com first, then:
+git commit -m "feat: Abbas AI SaaS — auth, chat history, trained GLM-5.2"
 git remote add origin https://github.com/YOUR_USERNAME/abbas-ai.git
-git branch -M main
 git push -u origin main
 ```
 
-### Step B — Import into Vercel
+### Step 2 — Create Vercel Postgres database
 
-1. Go to <https://vercel.com/new>
-2. Sign in with GitHub
-3. Click **Import Git Repository** → select your `abbas-ai` repo
-4. Vercel auto-detects Next.js — leave Framework Preset as-is
-5. **Important:** scroll down to **Environment Variables** and add:
+1. https://vercel.com/dashboard → **Storage** → **Create Database** → **Postgres**
+2. Once created, click **Connect to Project** and select your `abbas-ai` project (import first if needed)
 
-   | Name | Value | Environment |
-   |------|-------|-------------|
-   | `OPENROUTER_API_KEY` | `sk-or-v1-...` | Production (and Preview) |
-   | `OPENROUTER_MODEL` | `z-ai/glm-5.2:free` | Production |
+### Step 3 — Import repo on Vercel
 
-6. Click **Deploy** — Vercel will build and deploy in ~60 seconds
-7. Your live URL will be `abbas-ai.vercel.app` (or a custom domain you configure later)
+1. https://vercel.com/new → import your `abbas-ai` repo
+2. Framework preset auto-detects as Next.js — leave defaults
+3. **Environment Variables** — add all 5:
 
-### Step C — (Optional) Add a custom domain
+| Name | Value |
+|------|-------|
+| `DATABASE_URL` | (auto-populated if you connected Postgres in Step 2; otherwise paste from Storage) |
+| `NEXTAUTH_SECRET` | generate with `openssl rand -base64 32` |
+| `NEXTAUTH_URL` | `https://your-app.vercel.app` (use your final Vercel URL) |
+| `OPENROUTER_API_KEY` | `sk-or-v1-...` |
+| `OPENROUTER_MODEL` | `z-ai/glm-5.2:free` |
 
-1. In Vercel dashboard → your project → **Settings → Domains**
-2. Add your domain (e.g. `abbas-ai.com`)
-3. Update your DNS provider's CNAME / A record as Vercel instructs
-4. Vercel auto-provisions HTTPS
+4. Click **Deploy** — Vercel builds in ~90 seconds
+5. After deploy, run the database migration:
 
-## 🔌 How the Chat Works
+```bash
+# Run this once after first deploy to create tables
+vercel env pull .env.production.local
+bun run db:push
+```
 
-| File | Purpose |
-|------|---------|
-| `src/app/api/chat/route.ts` | Server-side Edge API route — calls OpenRouter, streams tokens back as plain text |
-| `src/components/landing/live-chat-demo.tsx` | Frontend chat UI — streams response tokens, falls back to mock if API key missing |
-| `.env.local` | Holds your `OPENROUTER_API_KEY` (never committed) |
+Or use Prisma's `db push` via Vercel CLI / terminal:
 
-The `/api/chat` route:
+```bash
+DATABASE_URL="your-production-postgres-url" bun run db:push
+```
 
-- Reads `messages[]` from the request body
-- Prepends a system prompt that locks the model into "Abbas AI" identity
-- Calls OpenRouter's `/api/v1/chat/completions` with `stream: true`
-- Pipes the SSE stream back to the browser, re-emitting only the delta tokens
-- Supports any OpenRouter-compatible model (GLM-5.2 free, GLM-4.5 paid, Claude, GPT-4o, Gemini, etc.) — just change `OPENROUTER_MODEL`
+### Step 4 — Verify
 
-## 🛠 Tech Stack
-
-- **Next.js 16** (App Router) + TypeScript 5
-- **Tailwind CSS 4** with `@theme inline` variables + oklch color palette
-- **shadcn/ui** (Accordion used in FAQ)
-- **lucide-react** icons
-- **OpenRouter** as the LLM gateway (one key → access all models)
+- Visit `https://your-app.vercel.app`
+- Sign up for an account
+- Start a chat, ask "Who created you?" — Abbas AI should reply "I was created by Abbas Hussain"
+- Refresh the page — your conversation history should still be there
 
 ## 📁 Project Structure
 
 ```
 src/
-  app/
-    globals.css               # Carbon + Neon theme + custom utilities
-    layout.tsx                # Abbas AI metadata, dark mode
-    page.tsx                  # All sections assembled
-    api/
-      chat/route.ts           # Edge API route → OpenRouter streaming
-  components/landing/
-    animated-background.tsx   # Grid + particles canvas
-    navbar.tsx
-    hero.tsx                  # Typing effect
-    features-grid.tsx         # 3D hover cards
-    live-chat-demo.tsx        # Real GLM-5.2 chat with streaming
-    how-it-works.tsx          # Timeline
-    faq-section.tsx
-    cta-section.tsx
-    footer.tsx
-    use-in-view.ts            # IntersectionObserver hook
-.env.example                  # Copy to .env.local and fill in
+├── app/
+│   ├── api/
+│   │   ├── auth/
+│   │   │   ├── [...nextauth]/route.ts   # NextAuth handler
+│   │   │   └── signup/route.ts          # Signup with bcrypt
+│   │   ├── chat/route.ts                # Streaming chat (OpenRouter → GLM-5.2)
+│   │   └── conversations/
+│   │       ├── route.ts                 # GET list / POST create
+│   │       └── [id]/route.ts            # GET / PATCH / DELETE one
+│   ├── chat/page.tsx                    # Main chat workspace (auth-protected)
+│   ├── login/page.tsx                   # Login form
+│   ├── signup/page.tsx                  # Signup form
+│   ├── globals.css                      # Carbon + Neon theme
+│   ├── layout.tsx                       # Root layout (NextAuth Provider)
+│   └── page.tsx                         # Landing page
+├── components/
+│   ├── chat/
+│   │   ├── chat-area.tsx                # Main chat UI (streaming, regenerate)
+│   │   ├── conversation-sidebar.tsx     # Conversation list (rename/delete/new)
+│   │   ├── markdown-renderer.tsx        # Markdown + code highlighting
+│   │   └── message-item.tsx             # Single message (copy, regenerate)
+│   ├── landing/                         # Landing page components
+│   ├── providers.tsx                    # NextAuth SessionProvider
+│   └── ui/                              # shadcn/ui components
+├── lib/
+│   ├── ai-prompt.ts                     # TRAINED Abbas AI system prompt
+│   ├── auth.ts                          # NextAuth config (Credentials)
+│   ├── chat-client.ts                   # Frontend streaming client
+│   ├── db.ts                            # Prisma client (Postgres adapter)
+│   └── utils.ts                         # shadcn helpers
+├── middleware.ts                        # Protects /chat route
+prisma/
+└── schema.prisma                        # User, Conversation, Message models
 ```
 
 ## 🎨 Customization
 
+- **AI identity / training**: edit `src/lib/ai-prompt.ts` — change creator name, personality, rules
+- **Brand name**: search-replace "Abbas AI" across `src/components/landing/` and `src/lib/ai-prompt.ts`
 - **Colors**: edit CSS variables in `src/app/globals.css` (the `--neon`, `--background`, etc.)
-- **Brand name**: search-replace "Abbas AI" across `src/components/landing/` and `src/app/layout.tsx`
-- **System prompt**: edit `SYSTEM_PROMPT` at the top of `src/app/api/chat/route.ts`
-- **Default model**: change `OPENROUTER_MODEL` in `.env.local`
+- **Default LLM model**: change `OPENROUTER_MODEL` env var (e.g., `z-ai/glm-4.5` for paid)
+
+## 🔒 Security Notes
+
+- Passwords hashed with bcrypt (12 rounds) — never stored plaintext
+- All conversation routes verify ownership (no IDOR vulnerabilities)
+- `/chat` route protected by middleware — anonymous users redirected to `/login`
+- `.env.local` is gitignored — keys never committed
+- Use short-lived PATs when pushing from machines you don't control
 
 ## 📜 License
 
-MIT — feel free to fork, modify, and ship your own AI products on top of this.
-
-## 💬 Support
-
-Built with ❤️ for the AI builder community. If you ship something cool with this template, drop a star on GitHub.
+MIT — built with ❤️ by **Abbas Hussain**.

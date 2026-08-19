@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Menu, X, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { Menu, X, Sparkles, LogOut } from "lucide-react";
+import { useSession, signOut } from "next-auth/react";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
@@ -14,6 +16,8 @@ const NAV_LINKS = [
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const { data: session, status } = useSession();
+  const isLogged = status === "authenticated" && !!session?.user;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -64,19 +68,47 @@ export function Navbar() {
 
         {/* CTA */}
         <div className="hidden items-center gap-3 md:flex">
-          <a
-            href="#demo"
-            className="text-sm font-medium text-[oklch(0.75_0.02_240)] transition-colors hover:text-white"
-          >
-            Sign In
-          </a>
-          <a
-            href="#demo"
-            className="group relative overflow-hidden rounded-lg bg-gradient-to-r from-[oklch(0.78_0.20_200)] to-[oklch(0.65_0.20_230)] px-5 py-2 text-sm font-semibold text-[oklch(0.05_0.005_240)] shadow-[0_0_20px_oklch(0.82_0.20_195/0.4)] transition-all hover:shadow-[0_0_30px_oklch(0.82_0.20_195/0.7)]"
-          >
-            <span className="relative z-10">Launch Console</span>
-            <span className="absolute inset-0 -translate-x-full bg-white/20 transition-transform duration-500 group-hover:translate-x-full" />
-          </a>
+          {isLogged ? (
+            <>
+              <Link
+                href="/chat"
+                className="text-sm font-medium text-[oklch(0.75_0.02_240)] transition-colors hover:text-white"
+              >
+                {session?.user?.name?.split(" ")[0] || "Dashboard"}
+              </Link>
+              <Link
+                href="/chat"
+                className="group relative overflow-hidden rounded-lg bg-gradient-to-r from-[oklch(0.78_0.20_200)] to-[oklch(0.65_0.20_230)] px-5 py-2 text-sm font-semibold text-[oklch(0.05_0.005_240)] shadow-[0_0_20px_oklch(0.82_0.20_195/0.4)] transition-all hover:shadow-[0_0_30px_oklch(0.82_0.20_195/0.7)]"
+              >
+                <span className="relative z-10">Open Chat</span>
+                <span className="absolute inset-0 -translate-x-full bg-white/20 transition-transform duration-500 group-hover:translate-x-full" />
+              </Link>
+              <button
+                onClick={() => signOut({ callbackUrl: "/" })}
+                className="rounded-md p-2 text-[oklch(0.65_0.02_240)] transition-colors hover:bg-[oklch(0.15_0.01_240)] hover:text-[oklch(0.85_0.10_25)]"
+                aria-label="Sign out"
+                title="Sign out"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="text-sm font-medium text-[oklch(0.75_0.02_240)] transition-colors hover:text-white"
+              >
+                Sign In
+              </Link>
+              <Link
+                href="/signup"
+                className="group relative overflow-hidden rounded-lg bg-gradient-to-r from-[oklch(0.78_0.20_200)] to-[oklch(0.65_0.20_230)] px-5 py-2 text-sm font-semibold text-[oklch(0.05_0.005_240)] shadow-[0_0_20px_oklch(0.82_0.20_195/0.4)] transition-all hover:shadow-[0_0_30px_oklch(0.82_0.20_195/0.7)]"
+              >
+                <span className="relative z-10">Sign Up Free</span>
+                <span className="absolute inset-0 -translate-x-full bg-white/20 transition-transform duration-500 group-hover:translate-x-full" />
+              </Link>
+            </>
+          )}
         </div>
 
         {/* Mobile toggle */}
@@ -103,13 +135,43 @@ export function Navbar() {
                 {link.label}
               </a>
             ))}
-            <a
-              href="#demo"
-              onClick={() => setOpen(false)}
-              className="mt-2 rounded-lg bg-gradient-to-r from-[oklch(0.78_0.20_200)] to-[oklch(0.65_0.20_230)] px-4 py-3 text-center text-sm font-semibold text-[oklch(0.05_0.005_240)]"
-            >
-              Launch Console
-            </a>
+            {isLogged ? (
+              <>
+                <Link
+                  href="/chat"
+                  onClick={() => setOpen(false)}
+                  className="mt-2 rounded-lg bg-gradient-to-r from-[oklch(0.78_0.20_200)] to-[oklch(0.65_0.20_230)] px-4 py-3 text-center text-sm font-semibold text-[oklch(0.05_0.005_240)]"
+                >
+                  Open Chat
+                </Link>
+                <button
+                  onClick={() => {
+                    setOpen(false);
+                    signOut({ callbackUrl: "/" });
+                  }}
+                  className="rounded-lg border border-[oklch(0.82_0.20_195/0.2)] px-4 py-3 text-center text-sm font-semibold text-[oklch(0.75_0.02_240)]"
+                >
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  onClick={() => setOpen(false)}
+                  className="mt-2 rounded-lg border border-[oklch(0.82_0.20_195/0.2)] px-4 py-3 text-center text-sm font-semibold text-white"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  href="/signup"
+                  onClick={() => setOpen(false)}
+                  className="rounded-lg bg-gradient-to-r from-[oklch(0.78_0.20_200)] to-[oklch(0.65_0.20_230)] px-4 py-3 text-center text-sm font-semibold text-[oklch(0.05_0.005_240)]"
+                >
+                  Sign Up Free
+                </Link>
+              </>
+            )}
           </nav>
         </div>
       )}
